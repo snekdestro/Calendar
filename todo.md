@@ -1,0 +1,5 @@
+- [ ] Figure out data storage
+    - [ ] consider compression
+- [ ] cmd I/O
+    - [ ] print calendar (year)
+    - [ ] save events at (d, m, y,START_TIME, END_TIME)
