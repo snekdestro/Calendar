@@ -1,2 +1,2 @@
-gcc -IInclude src/*.c -o my_program
+gcc -Iinclude src/*.c -o my_program
 my_program
