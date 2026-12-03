@@ -410,32 +410,48 @@ int fileOpen(){
         return -1;
     }
     events = eventmap_init_size(cap);
-    fread(&cap, sizeof(size_t), 1, fptr);
+    if(fread(&cap, sizeof(size_t), 1, fptr) != 1){
+	return -1;
+	}
     uint32_t key = 0;
     size_t elems = 0;
     for(size_t i = 0; i < cap; ++i){
         event ev = {0};
-        fread(&key, sizeof(uint32_t), 1, fptr);
-        fread(&elems, sizeof(size_t), 1, fptr);
+        if(fread(&key, sizeof(uint32_t), 1, fptr) != 1){
+		return -1;
+	}
+        if(fread(&elems, sizeof(size_t), 1, fptr) != 1){
+		return -1;
+	}
         size_t len;
         for(size_t j = 0; j < elems; ++j){
-            fread(&len, sizeof(size_t), 1, fptr);
-            
+            if(!fread(&len, sizeof(size_t), 1, fptr)){
+		return -1;
+	    }
             ev.name = malloc(sizeof(char) * (len + 1));
             if(len > 0){
-                fread(ev.name, sizeof(char), len,fptr);
-                
+                if(fread(ev.name, sizeof(char), len,fptr) != len){
+			return -1;
+		}
             }
             ev.name[len] = '\0';
-            fread(&len, sizeof(size_t), 1, fptr);
+            if(fread(&len, sizeof(size_t), 1, fptr) != 1){
+		return -1;
+		}
             ev.description = malloc(sizeof(char) * (len + 1));
             if(len > 0){
-                fread(ev.description, sizeof(char), len, fptr);
+                if(fread(ev.description, sizeof(char), len, fptr) != len){
+			return -1;
+		}
                 
             }
             ev.description[len] = '\0'; 
-            fread(&ev.start, sizeof(time_t), 1, fptr);
-            fread(&ev.end, sizeof(time_t), 1, fptr);
+            if(fread(&ev.start, sizeof(time_t), 1, fptr) != 1){
+		return -1;
+		}
+            if(fread(&ev.end, sizeof(time_t), 1, fptr) != 1){
+		return -1;
+		}
             add_nocheck(&events, key, &ev);
         }
 
