@@ -64,8 +64,9 @@ int add_check(eventmap* map, uint32_t ymd, event* event){
     Vector_event* vec = eventmap_get(map, ymd);
     if(!vec){
         Vector_event stack = Vector_event_init();
+        int res = Vector_event_pushback(&stack, *event);
         eventmap_insert(map,ymd,stack);
-        return Vector_event_pushback(&stack, *event);
+        return res;
     }else{
         for(int i = 0; i < vec->length; i++){
             if(intersect(&vec->arr[i], event)){
