@@ -1,5 +1,6 @@
-- [ ] Figure out data storage
-    - [ ] consider compression
+- [x] Figure out data storage
+    - [x] consider compression
 - [ ] cmd I/O
-    - [ ] print calendar (year)
-    - [ ] save events at (d, m, y,START_TIME, END_TIME)
+    - [x] print calendar (year)
+    - [x] save events at (d, m, y,START_TIME, END_TIME)
+    - [ ] single command passes (e.g calendar today, calendar -ae <args>, etc).

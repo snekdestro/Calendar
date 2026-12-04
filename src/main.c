@@ -182,7 +182,7 @@ static time_t make_timestamp(int year, int month, int day, int hour, int min) {
 }
 
 
-bool add_event(int year, int month, event* out_event){
+int add_event(int year, int month, event* out_event){
     char line[256];
     int max_days = get_days_in_month(year, month);
     int day = 0;
@@ -196,6 +196,7 @@ bool add_event(int year, int month, event* out_event){
         }
         printf("Invalid day. Enter a number between 1 and %d.\n", max_days);
     }
+    printf("%d\n", day);
     char name_buf[128];
     while(true){
         printf("Event name: ");
@@ -232,7 +233,7 @@ bool add_event(int year, int month, event* out_event){
     while(true){
         printf("End time (HH:MM or YYYY-MM-DD HH:MM): ");
         if(!fgets(line,sizeof(line), stdin)){
-            return false;
+            return 0;
         }
         int end_y = year;
         int end_mo = month;
@@ -263,18 +264,19 @@ bool add_event(int year, int month, event* out_event){
         }
         printf("End time cannot be earlier than start time.\n");
     }
+    printf("%d\n", day);
     out_event->name = malloc(strlen(name_buf) + 1);
     out_event->description = malloc(strlen(desc_buf) + 1);
     if (!out_event->name || !out_event->description) {
         free(out_event->name);
         free(out_event->description);
-        return false;
+        return 0;
     }
     strcpy(out_event->name, name_buf);
     strcpy(out_event->description, desc_buf);
     out_event->start = start_ts;
     out_event->end = end_ts;
-    return true;
+    return day;
 }
 
 
@@ -330,9 +332,10 @@ void run_Cli(CalendarState* state){
             if (--state->month < 1) { state->month = 12; state->year--; }
         }else if (strcmp(cmd, "ae")== 0){
             event new_ev;
-            if(add_event(state->year,state->month, &new_ev)){
+            int res = add_event(state->year, state->month, &new_ev);
+            if(res != 0){
                 printf("Added successfully\n");
-                add_nocheck(&events, key_from_ymd(state->year - 1900, state->month, state->day), &new_ev);
+                add_nocheck(&events, key_from_ymd(state->year - 1900, state->month, res), &new_ev);
             }else{
                 printf("Creation failed\n");
             }
@@ -460,9 +463,28 @@ int fileOpen(){
     return fclose(fptr);
 }
 
+void printJustToday(void){
+	time_t now = time(NULL);
+	struct tm* local = localtime(&now);
+	if(fileOpen() == -1){
+		printf("Calendar file not found :(");
+		return;
+	}
+	printDay(local->tm_year + 1900, local->tm_mon, local->tm_mday);
 
+
+}
 int main(int argc, char const *argv[])
 {
+    if(argc >= 2){
+        if(argc == 2){
+            if(strcmp(argv[1], "today") == 0){
+               printJustToday();   
+            }
+        }
+        
+        return 0;
+    }
     if(fileOpen() == -1){
         events = eventmap_init();
     }
